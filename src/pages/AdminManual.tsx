@@ -8,10 +8,14 @@ import {
   IoCopyOutline,
   IoCheckmarkOutline,
   IoListOutline,
+  IoDownloadOutline,
+  IoEyeOutline,
+  IoCloseOutline,
 } from "react-icons/io5";
 
 export default function AdminManual() {
   const [activeTab, setActiveTab] = useState<string>("all");
+  const [showPdfViewer, setShowPdfViewer] = useState<boolean>(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
   const modbusCode = `const devices = {
@@ -31,6 +35,7 @@ export default function AdminManual() {
     { id: "sensors", label: "Setting up Sensors", icon: <IoHardwareChipOutline className="text-base" /> },
     { id: "reports", label: "Report/Complaint Set up", icon: <IoDocumentTextOutline className="text-base" /> },
     { id: "broadcast", label: "Broadcast Announcement", icon: <IoMegaphoneOutline className="text-base" /> },
+    { id: "pdf", label: "PDF Document", icon: <IoDocumentTextOutline className="text-base text-rose-600" /> },
   ];
 
   return (
@@ -50,6 +55,87 @@ export default function AdminManual() {
             </p>
           </div>
         </div>
+
+        {/* PDF Document Banner (Above Tabs) */}
+        <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-900/5 via-white to-gray-50 border border-emerald-100/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0 shadow-2xs">
+              <IoDocumentTextOutline className="text-2xl" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-100/60 px-2 py-0.5 rounded-md">
+                  PDF
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-gray-900">
+                  ComnAir Admin Manual (Official PDF)
+                </h3>
+              </div>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Complete 13-page system setup and administrator guide · October 2026
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowPdfViewer(!showPdfViewer)}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer border ${
+                showPdfViewer
+                  ? "bg-emerald-700 text-white border-emerald-700 shadow-xs"
+                  : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:text-gray-900"
+              }`}
+            >
+              <IoEyeOutline className="text-sm" />
+              <span>{showPdfViewer ? "Hide PDF Preview" : "Preview PDF"}</span>
+            </button>
+
+            <a
+              href="/admin-manual.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:text-gray-900 transition cursor-pointer shadow-2xs"
+            >
+              <IoOpenOutline className="text-sm" />
+              <span>Open in New Tab</span>
+            </a>
+
+            <a
+              href="/admin-manual.pdf"
+              download="ComnAir_Admin_Manual_Oct2026.pdf"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1F8F22] text-white hover:bg-[#18751a] transition cursor-pointer shadow-xs shadow-[#1F8F22]/20"
+            >
+              <IoDownloadOutline className="text-sm" />
+              <span>Download PDF</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Inline PDF Preview (when toggled) */}
+        {showPdfViewer && (
+          <div className="mt-4 bg-white rounded-2xl p-4 border border-gray-200 shadow-xs space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+              <span className="text-xs font-bold text-gray-600 uppercase tracking-wider flex items-center gap-1.5">
+                <IoDocumentTextOutline className="text-rose-600" />
+                Live PDF Document Preview (13 Pages)
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowPdfViewer(false)}
+                className="text-xs text-gray-500 hover:text-gray-800 p-1 rounded-md hover:bg-gray-100 transition cursor-pointer"
+                title="Close preview"
+              >
+                <IoCloseOutline className="text-base" />
+              </button>
+            </div>
+            <iframe
+              src="/admin-manual.pdf#toolbar=1"
+              title="ComnAir Admin Manual PDF Preview"
+              className="w-full h-[650px] rounded-xl border border-gray-200 bg-gray-50"
+            />
+          </div>
+        )}
 
         {/* Tab Navigation */}
         <div className="flex items-center gap-2 overflow-x-auto pt-4 pb-1">
@@ -876,6 +962,53 @@ export default function AdminManual() {
                 />
               </div>
             </div>
+          </section>
+        )}
+
+        {/* ======================================================== */}
+        {/* TAB: PDF DOCUMENT                                       */}
+        {/* ======================================================== */}
+        {activeTab === "pdf" && (
+          <section className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+                  <IoDocumentTextOutline className="text-xl" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">
+                    Official Admin Manual (PDF Document)
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    Complete 13-page administrator guide · Published October 2026
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href="/admin-manual.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition cursor-pointer shadow-2xs"
+                >
+                  <IoOpenOutline className="text-sm" />
+                  <span>Open Full Screen</span>
+                </a>
+                <a
+                  href="/admin-manual.pdf"
+                  download="ComnAir_Admin_Manual_Oct2026.pdf"
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1F8F22] text-white hover:bg-[#18751a] transition cursor-pointer shadow-xs"
+                >
+                  <IoDownloadOutline className="text-sm" />
+                  <span>Download PDF</span>
+                </a>
+              </div>
+            </div>
+            <iframe
+              src="/admin-manual.pdf#toolbar=1"
+              title="ComnAir Admin Manual PDF"
+              className="w-full h-[750px] rounded-2xl border border-gray-200 bg-gray-50"
+            />
           </section>
         )}
       </div>
