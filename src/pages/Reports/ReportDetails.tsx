@@ -6,9 +6,10 @@ import {
   useUpdateReport,
   useReportHistory,
 } from "../../hooks/useReport";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { VscLoading } from "react-icons/vsc";
 import { MdArrowDropDown } from "react-icons/md";
+import { IoChevronForward } from "react-icons/io5";
 import { useReply } from "../../hooks/useReply";
 
 const STATUS_OPTIONS = ["New", "Under Review", "Resolved"];
@@ -110,6 +111,31 @@ function ReportDetails() {
   return (
     <>
       <div className="p-4 sm:p-6 md:p-12 h-full flex flex-col min-h-screen relative">
+        {/* Breadcrumb Navigation */}
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center flex-wrap gap-1.5 text-xs sm:text-sm text-gray-500 mb-4"
+        >
+          <Link
+            to="/reports"
+            className="font-medium text-gray-500 hover:text-[#1F8F22] transition-colors"
+          >
+            Complaints
+          </Link>
+          {report.category?.categoryType && (
+            <>
+              <IoChevronForward className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <span className="text-gray-500 font-medium">
+                {report.category.categoryType}
+              </span>
+            </>
+          )}
+          <IoChevronForward className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+          <span className="font-semibold text-gray-900">
+            Report #{report.id}
+          </span>
+        </nav>
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <h1 className="text-2xl md:text-3xl font-bold text-[#1a1a1a]">

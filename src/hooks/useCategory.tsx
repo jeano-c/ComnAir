@@ -19,6 +19,7 @@ export function useCategory() {
     mutationFn: categoryApi.update,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
     },
   });
 
@@ -26,6 +27,7 @@ export function useCategory() {
     mutationFn: categoryApi.remove,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["categories"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
     },
   });
 
