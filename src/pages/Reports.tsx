@@ -39,7 +39,9 @@ function Reports() {
     NormalizedComplaintStatus | "All"
   >("All");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
-  const [othersCategoryNames, setOthersCategoryNames] = useState<string[]>([]);
+  const [recentlyCreatedCategory, setRecentlyCreatedCategory] = useState<
+    string | null
+  >(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Add New Category Modal state
@@ -140,12 +142,7 @@ function Reports() {
 
       if (categoryFilter !== null) {
         const catName = getComplaintCategoryName(report).toLowerCase();
-        if (categoryFilter === "__others__") {
-          const matchesOthers = othersCategoryNames.some(
-            (name) => name.toLowerCase() === catName
-          );
-          if (!matchesOthers) return false;
-        } else if (catName !== categoryFilter.toLowerCase()) {
+        if (catName !== categoryFilter.toLowerCase()) {
           return false;
         }
       }
@@ -169,30 +166,19 @@ function Reports() {
 
       return true;
     });
-  }, [
-    timeframeReports,
-    statusFilter,
-    categoryFilter,
-    othersCategoryNames,
-    searchQuery,
-  ]);
+  }, [timeframeReports, statusFilter, categoryFilter, searchQuery]);
 
   // Handlers
   const handleSelectStageColumn = (col: StageColumnMetric) => {
     if (!col.categoryFilterValue) return;
-    if (categoryFilter === col.categoryFilterValue) {
-      setCategoryFilter(null);
-      setOthersCategoryNames([]);
-      return;
-    }
-    setCategoryFilter(col.categoryFilterValue);
-    setOthersCategoryNames(
-      col.categoryFilterValue === "__others__" ? col.includedCategoryNames : []
+    setCategoryFilter((prev) =>
+      prev && prev.toLowerCase() === col.categoryFilterValue?.toLowerCase()
+        ? null
+        : col.categoryFilterValue
     );
   };
 
   const handleSelectCategoryRow = (catName: string) => {
-    setOthersCategoryNames([]);
     setCategoryFilter((prev) =>
       prev && prev.toLowerCase() === catName.toLowerCase() ? null : catName
     );
@@ -205,7 +191,6 @@ function Reports() {
   const handleClearAllFilters = () => {
     setStatusFilter("All");
     setCategoryFilter(null);
-    setOthersCategoryNames([]);
     setSearchQuery("");
   };
 
@@ -222,6 +207,7 @@ function Reports() {
 
     try {
       await createCategory({ categoryType: trimmed });
+      setRecentlyCreatedCategory(trimmed);
       setNewCategoryType("");
       setIsAddCategoryOpen(false);
     } catch (error: any) {
@@ -258,7 +244,6 @@ function Reports() {
         categoryFilter.toLowerCase() === deletedName.toLowerCase()
       ) {
         setCategoryFilter(null);
-        setOthersCategoryNames([]);
       }
       setCategoryToDelete(null);
     } catch (error: any) {
@@ -344,6 +329,8 @@ function Reports() {
               <ComplaintByStageCard
                 columns={stageColumns}
                 activeCategoryFilter={categoryFilter}
+                focusCategoryName={recentlyCreatedCategory}
+                onFocusCategoryHandled={() => setRecentlyCreatedCategory(null)}
                 onSelectColumn={handleSelectStageColumn}
               />
             </div>
@@ -354,9 +341,7 @@ function Reports() {
         <div className="lg:col-span-4 border-t lg:border-t-0 border-gray-200">
           <ComplaintCategoriesPanel
             categories={categoryBreakdown}
-            activeCategoryFilter={
-              categoryFilter === "__others__" ? null : categoryFilter
-            }
+            activeCategoryFilter={categoryFilter}
             onSelectCategory={handleSelectCategoryRow}
             onSaveCategoryName={handleSaveCategoryName}
             onRequestDeleteCategory={(cat) => {
@@ -381,14 +366,9 @@ function Reports() {
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
           categoryFilter={categoryFilter}
-          categoryFilterLabel={
-            categoryFilter === "__others__" ? "Others" : categoryFilter
-          }
+          categoryFilterLabel={categoryFilter}
           availableCategories={availableCategoryNames}
-          onCategoryFilterChange={(cat) => {
-            setOthersCategoryNames([]);
-            setCategoryFilter(cat);
-          }}
+          onCategoryFilterChange={(cat) => setCategoryFilter(cat)}
           onClearAllFilters={handleClearAllFilters}
           onExportCsv={handleExportCsv}
         />

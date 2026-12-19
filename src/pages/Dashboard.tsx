@@ -7,6 +7,7 @@ import { LuDownload } from "react-icons/lu";
 import { socket } from "../api/socket";
 import AddLocationModal from "../components/AddLocationModal";
 import SensorStatusDrawer from "../components/SensorStatusDrawer";
+import SpikeDrawer from "../components/SpikeDrawer";
 import { useLocations } from "../hooks/useLocation";
 import { generateStationPdfReport } from "../utils/reportPdfGenerator";
 
@@ -329,6 +330,9 @@ function Home() {
         hasFallback={diagnosticsLocation?.hasFallback}
         lastUpdated={diagnosticsLocation?.lastUpdated}
       />
+
+      {/* AQI Spike History Floating Button & Drawer */}
+      <SpikeDrawer />
 
       {/* --- Location Cards Grid: Clicking a card navigates to its StationDetails screen --- */}
       {isLoading && overviewData.length === 0 ? (

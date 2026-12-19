@@ -18,7 +18,6 @@ import { Dashboard } from "./pages/test";
 import SpikesPage from "./pages/SpikesPage";
 import ReportCategories from "./pages/ReportCategories";
 import AqiNotifications from "./components/AqiNotifications";
-import SpikeDrawer from "./components/SpikeDrawer";
 import Profile from "./pages/Profile";
 import StationDetails from "./pages/StationDetails";
 import AdminManual from "./pages/AdminManual";
@@ -28,7 +27,6 @@ function Layout() {
     <Sidebar>
       <Outlet />
       <AqiNotifications isAdmin={true} />
-      <SpikeDrawer />
     </Sidebar>
   );
 }

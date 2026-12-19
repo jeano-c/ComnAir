@@ -76,13 +76,18 @@ export interface CategoryBreakdownMetric {
   total: number;
 }
 
-// 1:1 accent palette from mockup (Dust, Waste, Vehicle, Factory, Others)
+// 1:1 accent palette from mockup (indices 0–4) + 5 harmonious overflow accents (indices 5–9)
 export const STAGE_BAR_COLORS = [
   "#F46482", // Coral / Rose
   "#F5C242", // Amber / Gold
   "#22D38A", // Mint / Emerald
   "#2B95C8", // Sky / Ocean Blue
   "#114B5F", // Deep Slate Teal
+  "#6366F1", // Indigo
+  "#F97316", // Warm Tangerine
+  "#14B8A6", // Bright Teal
+  "#A855F7", // Soft Violet
+  "#64748B", // Cool Slate
 ] as const;
 
 export function normalizeComplaintStatus(
@@ -324,46 +329,16 @@ export function computeStageColumns(
 
   const denom = totalReports > 0 ? totalReports : 1;
 
-  if (sorted.length <= 5) {
-    return sorted.map((cat, idx) => ({
-      key: String(cat.id),
-      label: getShortStageLabel(cat.name),
-      fullLabel: cat.name,
-      count: cat.total,
-      percentage: totalReports > 0 ? (cat.total / denom) * 100 : 0,
-      color: STAGE_BAR_COLORS[idx % STAGE_BAR_COLORS.length],
-      categoryFilterValue: cat.name,
-      includedCategoryNames: [cat.name],
-    }));
-  }
-
-  const topFour = sorted.slice(0, 4);
-  const rest = sorted.slice(4);
-  const restCount = rest.reduce((acc, item) => acc + item.total, 0);
-
-  const columns: StageColumnMetric[] = topFour.map((cat, idx) => ({
+  return sorted.map((cat, idx) => ({
     key: String(cat.id),
     label: getShortStageLabel(cat.name),
     fullLabel: cat.name,
     count: cat.total,
     percentage: totalReports > 0 ? (cat.total / denom) * 100 : 0,
-    color: STAGE_BAR_COLORS[idx],
+    color: STAGE_BAR_COLORS[idx % STAGE_BAR_COLORS.length],
     categoryFilterValue: cat.name,
     includedCategoryNames: [cat.name],
   }));
-
-  columns.push({
-    key: "__others__",
-    label: "Others",
-    fullLabel: `Others (${rest.map((r) => r.name).join(", ")})`,
-    count: restCount,
-    percentage: totalReports > 0 ? (restCount / denom) * 100 : 0,
-    color: STAGE_BAR_COLORS[4],
-    categoryFilterValue: "__others__",
-    includedCategoryNames: rest.map((r) => r.name),
-  });
-
-  return columns;
 }
 
 export function exportComplaintsToCsv(

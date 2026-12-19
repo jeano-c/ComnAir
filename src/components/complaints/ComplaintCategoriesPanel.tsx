@@ -107,12 +107,7 @@ export default function ComplaintCategoriesPanel({
         <h2 className="text-[15px] font-medium text-gray-900">
           Complaint Categories
         </h2>
-        <button
-          type="button"
-          className="text-xs font-medium text-gray-800 hover:text-gray-900 cursor-default select-none"
-        >
-          View All
-        </button>
+      
       </div>
 
       {/* Category Rows */}
